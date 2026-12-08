@@ -84,8 +84,6 @@
 
 <script>
 (function () {
-  var SHEET_ID = "1WAEMSWVWIa4ODSk4jw4VPJGPmTo6np0v0f9HTlz5IAI";
-  var SHEET_NAME = "Deals";
   var CURRENCY = { SAR: "ريال", AED: "درهم" };
 
   function esc(s) {
@@ -106,36 +104,6 @@
   function num(v) {
     var n = parseFloat(String(v == null ? "" : v).replace(/[^\d.]/g, ""));
     return isFinite(n) ? n : null;
-  }
-
-  function render(table) {
-    var cols = table.cols.map(function (c) { return (c.label || "").trim(); });
-    var rows = table.rows || [];
-    if (!rows.length) return showEmpty();
-    var head = rows[0].c.map(function (cell) { return cell && cell.v != null ? String(cell.v).trim() : ""; });
-    var idx = {};
-    head.forEach(function (h, i) { idx[h] = i; });
-    if (idx.link == null) { cols.forEach(function (c, i) { idx[c] = i; }); rows = rows; }
-
-    var deals = [];
-    for (var r = 1; r < rows.length; r++) {
-      var c = rows[r].c || [];
-      var get = function (k) {
-        var i = idx[k];
-        return i == null || !c[i] || c[i].v == null ? "" : String(c[i].v).trim();
-      };
-      var link = get("link");
-      if (!link) continue;
-      if (get("active").toUpperCase() === "FALSE") continue;
-      deals.push({
-        date: get("date"), product: get("product"), price: get("price"),
-        old_price: get("old_price"), currency: get("currency") || "SAR",
-        store: get("store"), link: link, note: get("note")
-      });
-    }
-    deals.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    if (!deals.length) return showEmpty();
-    paint(deals);
   }
 
   function paint(deals) {
@@ -164,31 +132,21 @@
       '<div class="empty">مفيش عروض منشورة دلوقتي. تابعنا على تليجرام وأول ما ينزل عرض هتلاقيه هنا.</div>';
   }
 
-  function loadFromSheet() {
-    window.google = { visualization: { Query: { setResponse: function (res) {
-      if (res && res.table) render(res.table); else fallback();
-    } } } };
-    var s = document.createElement("script");
-    s.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
-      "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + "&headers=1&t=" + Date.now();
-    s.onerror = fallback;
-    document.head.appendChild(s);
-    setTimeout(function () {
-      if (!document.querySelector("#deals .card")) fallback();
-    }, 6000);
-  }
-
-  var triedFallback = false;
-  function fallback() {
-    if (triedFallback) return;
-    triedFallback = true;
+  function loadDeals() {
     fetch("deals.json", { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (j) { if (j && j.deals && j.deals.length) paint(j.deals); else showEmpty(); })
+      .then(function (j) {
+        var deals = (j && j.deals ? j.deals : []).filter(function (d) {
+          return d && d.link && String(d.active == null ? "" : d.active).toUpperCase() !== "FALSE";
+        });
+        deals.sort(function (a, b) { return String(a.date) < String(b.date) ? 1 : -1; });
+        if (!deals.length) return showEmpty();
+        paint(deals);
+      })
       .catch(showEmpty);
   }
 
-  loadFromSheet();
+  loadDeals();
 })();
 </script>
 </body>
