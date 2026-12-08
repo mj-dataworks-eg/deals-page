@@ -1,0 +1,59 @@
+name: check-deals
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch deals sheet
+        run: |
+          curl -sS -f -o /tmp/deals.csv "https://docs.google.com/spreadsheets/d/1WAEMSWVWIa4ODSk4jw4VPJGPmTo6np0v0f9HTlz5IAI/gviz/tq?tqx=out:csv&sheet=Deals"
+          wc -l /tmp/deals.csv
+      - name: Validate rows and links
+        run: |
+          python3 - <<'PY'
+          import csv, sys, urllib.request, urllib.error
+          need = ["date", "product", "price", "currency", "store", "link", "active"]
+          rows = list(csv.DictReader(open("/tmp/deals.csv", encoding="utf-8")))
+          bad = []
+          live = 0
+          for i, r in enumerate(rows, start=2):
+              for k in need:
+                  if not (r.get(k) or "").strip():
+                      bad.append("row %d: missing %s" % (i, k))
+              if (r.get("active") or "").strip().upper() == "FALSE":
+                  continue
+              link = (r.get("link") or "").strip()
+              if not link.startswith("http"):
+                  bad.append("row %d: bad link %r" % (i, link))
+                  continue
+              live += 1
+              try:
+                  req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=25) as resp:
+                      code = resp.status
+                  if code in (404, 410):
+                      bad.append("row %d: %s -> HTTP %d" % (i, link, code))
+              except urllib.error.HTTPError as e:
+                  if e.code in (404, 410):
+                      bad.append("row %d: %s -> HTTP %d" % (i, link, e.code))
+              except Exception as e:
+                  bad.append("row %d: %s -> %s" % (i, link, e))
+          print("rows: %d, active links checked: %d, problems: %d" % (len(rows), live, len(bad)))
+          for b in bad:
+              print("PROBLEM:", b)
+          sys.exit(1 if bad else 0)
+          PY
+      - name: Open an issue when the check fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "فحص العروض فشل $(date -u +%F)" \
+            --body "الفحص اليومي لقى مشكلة في شيت العروض. التفاصيل في الـ run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
