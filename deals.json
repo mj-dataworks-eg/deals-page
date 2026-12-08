@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-08",
-  "source": "Google Sheet (وفرة | Wafra Deals - العروض)",
+  "source": "deals.json (داخل الريبو)",
   "deals": [
     {
       "date": "2026-12-07",
@@ -10,7 +10,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/2RdhwlmJ2Xg",
-      "note": "HDMI 4K + شحن 100 واط + قارئ كارت، ضمان سنتين"
+      "note": "HDMI 4K + شحن 100 واط + قارئ كارت، ضمان سنتين",
+      "active": true
     },
     {
       "date": "2026-12-06",
@@ -20,7 +21,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/NeQuPyasD0k",
-      "note": "شاشة أموليد 1.85 بوصة، مكالمات بلوتوث، بطارية 14 يوم"
+      "note": "شاشة أموليد 1.85 بوصة، مكالمات بلوتوث، بطارية 14 يوم",
+      "active": true
     },
     {
       "date": "2026-12-05",
@@ -30,7 +32,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/ULy9oWO93Bw",
-      "note": "أرخص ستيمر تيفال على نون، مرتجع 14 يوم"
+      "note": "أرخص ستيمر تيفال على نون، مرتجع 14 يوم",
+      "active": true
     },
     {
       "date": "2026-12-04",
@@ -40,7 +43,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/K9dqEWRwb5k",
-      "note": "Qi2 للايفون، ضمان سنتين (المحول غير مرفق)"
+      "note": "Qi2 للايفون، ضمان سنتين (المحول غير مرفق)",
+      "active": true
     },
     {
       "date": "2026-12-03",
@@ -50,7 +54,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/cr7eSTNcPr4",
-      "note": "يشحن اللابتوب والموبايل في العربية"
+      "note": "يشحن اللابتوب والموبايل في العربية",
+      "active": true
     },
     {
       "date": "2026-12-02",
@@ -60,7 +65,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/iQqrDqF7gKQ",
-      "note": "عزل ضوضاء، بطارية 45 ساعة، تقييم 22 ألف"
+      "note": "عزل ضوضاء، بطارية 45 ساعة، تقييم 22 ألف",
+      "active": true
     },
     {
       "date": "2026-12-01",
@@ -70,7 +76,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/woCSTQGSc-A",
-      "note": "3 منافذ، البائع متجر Ugreen الرسمي"
+      "note": "3 منافذ، البائع متجر Ugreen الرسمي",
+      "active": true
     },
     {
       "date": "2026-11-26",
@@ -80,7 +87,8 @@
       "currency": "SAR",
       "store": "نون السعودية",
       "link": "https://s.noon.com/KX2neeoTE5s",
-      "note": "الأكثر مبيعًا، 3 منافذ، ضمان سنتين"
+      "note": "الأكثر مبيعًا، 3 منافذ، ضمان سنتين",
+      "active": true
     }
   ]
 }
