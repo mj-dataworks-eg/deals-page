@@ -10,26 +10,27 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch deals sheet
-        run: |
-          curl -sS -f -o /tmp/deals.csv "https://docs.google.com/spreadsheets/d/1WAEMSWVWIa4ODSk4jw4VPJGPmTo6np0v0f9HTlz5IAI/gviz/tq?tqx=out:csv&sheet=Deals"
-          wc -l /tmp/deals.csv
-      - name: Validate rows and links
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate deals.json and links
         run: |
           python3 - <<'PY'
-          import csv, subprocess, sys
-          need = ["date", "product", "price", "currency", "store", "link", "active"]
-          rows = list(csv.DictReader(open("/tmp/deals.csv", encoding="utf-8")))
+          import json, subprocess, sys
+          need = ["date", "product", "price", "currency", "store", "link"]
+          data = json.load(open("deals.json", encoding="utf-8"))
+          rows = data.get("deals") or []
           broken, unknown, checked = [], [], 0
-          for i, r in enumerate(rows, start=2):
+          if not rows:
+              broken.append("deals.json: no deals")
+          for i, r in enumerate(rows, start=1):
               for k in need:
-                  if not (r.get(k) or "").strip():
-                      broken.append("row %d: missing %s" % (i, k))
-              if (r.get("active") or "").strip().upper() == "FALSE":
+                  if not str(r.get(k) or "").strip():
+                      broken.append("deal %d: missing %s" % (i, k))
+              if str(r.get("active", True)).strip().upper() == "FALSE":
                   continue
-              link = (r.get("link") or "").strip()
+              link = str(r.get("link") or "").strip()
               if not link.startswith("http"):
-                  broken.append("row %d: bad link %r" % (i, link))
+                  broken.append("deal %d: bad link %r" % (i, link))
                   continue
               checked += 1
               out = subprocess.run(
@@ -37,12 +38,12 @@ jobs:
                    "-w", "%{http_code}", "-A", "Mozilla/5.0", link],
                   capture_output=True, text=True)
               code = (out.stdout or "").strip()
-              print("row %d: %s -> %s" % (i, link, code or "no-code"))
+              print("deal %d: %s -> %s" % (i, link, code or "no-code"))
               if code in ("404", "410"):
-                  broken.append("row %d: %s -> HTTP %s" % (i, link, code))
+                  broken.append("deal %d: %s -> HTTP %s" % (i, link, code))
               elif code in ("", "000"):
-                  unknown.append("row %d: %s unreachable from CI" % (i, link))
-          print("rows: %d, links checked: %d, broken: %d, unreachable: %d"
+                  unknown.append("deal %d: %s unreachable from CI" % (i, link))
+          print("deals: %d, links checked: %d, broken: %d, unreachable: %d"
                 % (len(rows), checked, len(broken), len(unknown)))
           for b in broken:
               print("PROBLEM:", b)
@@ -57,4 +58,4 @@ jobs:
         run: |
           gh issue create --repo "$GITHUB_REPOSITORY" \
             --title "فحص العروض فشل $(date -u +%F)" \
-            --body "الفحص اليومي لقى مشكلة في شيت العروض. التفاصيل في الـ run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            --body "الفحص اليومي لقى مشكلة في deals.json. التفاصيل في الـ run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
