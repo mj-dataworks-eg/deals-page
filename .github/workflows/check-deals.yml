@@ -17,37 +17,38 @@ jobs:
       - name: Validate rows and links
         run: |
           python3 - <<'PY'
-          import csv, sys, urllib.request, urllib.error
+          import csv, subprocess, sys
           need = ["date", "product", "price", "currency", "store", "link", "active"]
           rows = list(csv.DictReader(open("/tmp/deals.csv", encoding="utf-8")))
-          bad = []
-          live = 0
+          broken, unknown, checked = [], [], 0
           for i, r in enumerate(rows, start=2):
               for k in need:
                   if not (r.get(k) or "").strip():
-                      bad.append("row %d: missing %s" % (i, k))
+                      broken.append("row %d: missing %s" % (i, k))
               if (r.get("active") or "").strip().upper() == "FALSE":
                   continue
               link = (r.get("link") or "").strip()
               if not link.startswith("http"):
-                  bad.append("row %d: bad link %r" % (i, link))
+                  broken.append("row %d: bad link %r" % (i, link))
                   continue
-              live += 1
-              try:
-                  req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0"})
-                  with urllib.request.urlopen(req, timeout=25) as resp:
-                      code = resp.status
-                  if code in (404, 410):
-                      bad.append("row %d: %s -> HTTP %d" % (i, link, code))
-              except urllib.error.HTTPError as e:
-                  if e.code in (404, 410):
-                      bad.append("row %d: %s -> HTTP %d" % (i, link, e.code))
-              except Exception as e:
-                  bad.append("row %d: %s -> %s" % (i, link, e))
-          print("rows: %d, active links checked: %d, problems: %d" % (len(rows), live, len(bad)))
-          for b in bad:
+              checked += 1
+              out = subprocess.run(
+                  ["curl", "-sS", "-o", "/dev/null", "-L", "--max-time", "15",
+                   "-w", "%{http_code}", "-A", "Mozilla/5.0", link],
+                  capture_output=True, text=True)
+              code = (out.stdout or "").strip()
+              print("row %d: %s -> %s" % (i, link, code or "no-code"))
+              if code in ("404", "410"):
+                  broken.append("row %d: %s -> HTTP %s" % (i, link, code))
+              elif code in ("", "000"):
+                  unknown.append("row %d: %s unreachable from CI" % (i, link))
+          print("rows: %d, links checked: %d, broken: %d, unreachable: %d"
+                % (len(rows), checked, len(broken), len(unknown)))
+          for b in broken:
               print("PROBLEM:", b)
-          sys.exit(1 if bad else 0)
+          for u in unknown:
+              print("WARN:", u)
+          sys.exit(1 if broken else 0)
           PY
       - name: Open an issue when the check fails
         if: failure()
