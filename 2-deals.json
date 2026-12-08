@@ -1,0 +1,86 @@
+{
+  "updated": "2026-12-08",
+  "source": "Google Sheet (وفرة | Wafra Deals - العروض)",
+  "deals": [
+    {
+      "date": "2026-12-07",
+      "product": "هَب يوجرين 7 منافذ USB-C",
+      "price": "98.99",
+      "old_price": "199",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/2RdhwlmJ2Xg",
+      "note": "HDMI 4K + شحن 100 واط + قارئ كارت، ضمان سنتين"
+    },
+    {
+      "date": "2026-12-06",
+      "product": "ساعة هونر Choice Watch 2i",
+      "price": "99",
+      "old_price": "199",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/NeQuPyasD0k",
+      "note": "شاشة أموليد 1.85 بوصة، مكالمات بلوتوث، بطارية 14 يوم"
+    },
+    {
+      "date": "2026-12-05",
+      "product": "ستيمر تيفال المحمول للهدوم",
+      "price": "99",
+      "old_price": "199",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/ULy9oWO93Bw",
+      "note": "أرخص ستيمر تيفال على نون، مرتجع 14 يوم"
+    },
+    {
+      "date": "2026-12-04",
+      "product": "ستاند شحن Anker MagGo مغناطيسي 15 واط",
+      "price": "60",
+      "old_price": "199",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/K9dqEWRwb5k",
+      "note": "Qi2 للايفون، ضمان سنتين (المحول غير مرفق)"
+    },
+    {
+      "date": "2026-12-03",
+      "product": "شاحن عربية Baseus 65 واط 3 منافذ",
+      "price": "59",
+      "old_price": "119",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/cr7eSTNcPr4",
+      "note": "يشحن اللابتوب والموبايل في العربية"
+    },
+    {
+      "date": "2026-12-02",
+      "product": "سماعة Soundcore R50i NC من Anker",
+      "price": "86",
+      "old_price": "99",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/iQqrDqF7gKQ",
+      "note": "عزل ضوضاء، بطارية 45 ساعة، تقييم 22 ألف"
+    },
+    {
+      "date": "2026-12-01",
+      "product": "شاحن Ugreen 65 واط GaN",
+      "price": "79",
+      "old_price": "96",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/woCSTQGSc-A",
+      "note": "3 منافذ، البائع متجر Ugreen الرسمي"
+    },
+    {
+      "date": "2026-11-26",
+      "product": "باور بانك Goui كيجو 20,000 مللي أمبير",
+      "price": "49",
+      "old_price": "58",
+      "currency": "SAR",
+      "store": "نون السعودية",
+      "link": "https://s.noon.com/KX2neeoTE5s",
+      "note": "الأكثر مبيعًا، 3 منافذ، ضمان سنتين"
+    }
+  ]
+}

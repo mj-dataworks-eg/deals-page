@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وفرة | Wafra Deals - عروض حقيقية على اكسسوارات الموبايل</title>
+<meta name="description" content="عروض وخصومات حقيقية على اكسسوارات الموبايل ومستلزمات البيت الأساسية، كلها تحت 200 ريال. الأسعار وقت النشر وبتتأكد قبل كل عرض.">
+<meta property="og:title" content="وفرة | Wafra Deals">
+<meta property="og:description" content="عروض حقيقية على اكسسوارات الموبايل ومستلزمات البيت، كلها تحت 200 ريال.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --line:#262b36; --txt:#eef1f6; --muted:#9aa4b5;
+    --accent:#25d366; --accent-dark:#128c4a; --price:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:"Segoe UI","Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+  header{padding:14px 0 18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:.3px}
+  .brand span.dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
+  .tag{color:var(--muted);font-size:15px;margin-top:6px}
+  .note{background:#131722;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    font-size:14px;color:var(--muted);margin:0 0 22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;
+    display:flex;flex-direction:column;gap:10px;position:relative}
+  .card .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .date{font-size:12px;color:var(--muted);background:#11141b;border:1px solid var(--line);
+    border-radius:999px;padding:3px 9px}
+  .off{font-size:12px;font-weight:700;color:#0b2b1a;background:var(--accent);border-radius:999px;padding:3px 9px}
+  .name{font-size:17px;font-weight:700;margin:0}
+  .prices{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .now{font-size:22px;font-weight:800;color:var(--price)}
+  .was{font-size:14px;color:var(--muted);text-decoration:line-through}
+  .desc{font-size:14px;color:#c6cedb;margin:0}
+  .store{font-size:12px;color:var(--muted)}
+  .cta{margin-top:auto;display:block;text-align:center;text-decoration:none;
+    background:var(--accent);color:#07240f;font-weight:800;padding:11px 14px;border-radius:12px}
+  .cta:active{background:var(--accent-dark);color:#fff}
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:10px}
+  .links{display:flex;gap:14px;flex-wrap:wrap}
+  .links a{text-decoration:none;color:var(--txt);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-size:13px}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span> وفرة | Wafra Deals</div>
+    <div class="tag">عروض حقيقية على اكسسوارات الموبايل ومستلزمات البيت، كلها تحت 200 ريال.</div>
+  </header>
+
+  <p class="note">الأسعار وقت النشر، وبنراجعها قبل كل عرض. السعر النهائي دايماً هو اللي على صفحة المتجر.</p>
+
+  <main id="deals" class="grid" aria-live="polite">
+    <div class="empty">بنجيب العروض...</div>
+  </main>
+
+  <footer>
+    <div>بناخد عمولة من لينك الشراء من غير أي زيادة عليك، والسعر اللي بتدفعه هو سعر المتجر نفسه.</div>
+    <div class="links">
+      <a href="https://t.me/wafra_deals" target="_blank" rel="noopener">تليجرام</a>
+      <a href="https://www.youtube.com/@wafra_deals" target="_blank" rel="noopener">يوتيوب</a>
+      <a href="https://www.tiktok.com/@wafra_deals" target="_blank" rel="noopener">تيك توك</a>
+    </div>
+    <div id="updated"></div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var SHEET_ID = "1WAEMSWVWIa4ODSk4jw4VPJGPmTo6np0v0f9HTlz5IAI";
+  var SHEET_NAME = "Deals";
+  var CURRENCY = { SAR: "ريال", AED: "درهم" };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function fmtDate(iso) {
+    if (!iso || iso.length < 10) return "";
+    var p = iso.slice(0, 10).split("-");
+    if (p.length !== 3) return iso;
+    var months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    var d = parseInt(p[2], 10), m = parseInt(p[1], 10);
+    return d + " " + (months[m - 1] || "");
+  }
+
+  function num(v) {
+    var n = parseFloat(String(v == null ? "" : v).replace(/[^\d.]/g, ""));
+    return isFinite(n) ? n : null;
+  }
+
+  function render(table) {
+    var cols = table.cols.map(function (c) { return (c.label || "").trim(); });
+    var rows = table.rows || [];
+    if (!rows.length) return showEmpty();
+    var head = rows[0].c.map(function (cell) { return cell && cell.v != null ? String(cell.v).trim() : ""; });
+    var idx = {};
+    head.forEach(function (h, i) { idx[h] = i; });
+    if (idx.link == null) { cols.forEach(function (c, i) { idx[c] = i; }); rows = rows; }
+
+    var deals = [];
+    for (var r = 1; r < rows.length; r++) {
+      var c = rows[r].c || [];
+      var get = function (k) {
+        var i = idx[k];
+        return i == null || !c[i] || c[i].v == null ? "" : String(c[i].v).trim();
+      };
+      var link = get("link");
+      if (!link) continue;
+      if (get("active").toUpperCase() === "FALSE") continue;
+      deals.push({
+        date: get("date"), product: get("product"), price: get("price"),
+        old_price: get("old_price"), currency: get("currency") || "SAR",
+        store: get("store"), link: link, note: get("note")
+      });
+    }
+    deals.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    if (!deals.length) return showEmpty();
+    paint(deals);
+  }
+
+  function paint(deals) {
+    var box = document.getElementById("deals");
+    box.innerHTML = deals.map(function (d) {
+      var p = num(d.price), o = num(d.old_price);
+      var off = p && o && o > p ? Math.round((1 - p / o) * 100) : 0;
+      var cur = CURRENCY[d.currency] || d.currency;
+      return '<article class="card">' +
+        '<div class="top"><span class="date">' + esc(fmtDate(d.date)) + '</span>' +
+        (off ? '<span class="off">خصم ' + off + '%</span>' : '') + '</div>' +
+        '<h2 class="name">' + esc(d.product) + '</h2>' +
+        '<div class="prices"><span class="now">' + esc(d.price) + ' ' + esc(cur) + '</span>' +
+        (o && o > p ? '<span class="was">' + esc(d.old_price) + ' ' + esc(cur) + '</span>' : '') + '</div>' +
+        (d.note ? '<p class="desc">' + esc(d.note) + '</p>' : '') +
+        (d.store ? '<div class="store">' + esc(d.store) + '</div>' : '') +
+        '<a class="cta" href="' + esc(d.link) + '" target="_blank" rel="noopener nofollow sponsored">اشتري من هنا</a>' +
+        '</article>';
+    }).join("");
+    document.getElementById("updated").textContent =
+      "آخر تحديث للصفحة: " + new Date().toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  function showEmpty() {
+    document.getElementById("deals").innerHTML =
+      '<div class="empty">مفيش عروض منشورة دلوقتي. تابعنا على تليجرام وأول ما ينزل عرض هتلاقيه هنا.</div>';
+  }
+
+  function loadFromSheet() {
+    window.google = { visualization: { Query: { setResponse: function (res) {
+      if (res && res.table) render(res.table); else fallback();
+    } } } };
+    var s = document.createElement("script");
+    s.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+      "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + "&headers=1&t=" + Date.now();
+    s.onerror = fallback;
+    document.head.appendChild(s);
+    setTimeout(function () {
+      if (!document.querySelector("#deals .card")) fallback();
+    }, 6000);
+  }
+
+  var triedFallback = false;
+  function fallback() {
+    if (triedFallback) return;
+    triedFallback = true;
+    fetch("deals.json", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.deals && j.deals.length) paint(j.deals); else showEmpty(); })
+      .catch(showEmpty);
+  }
+
+  loadFromSheet();
+})();
+</script>
+</body>
+</html>
